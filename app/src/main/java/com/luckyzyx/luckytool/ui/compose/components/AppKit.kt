@@ -228,7 +228,7 @@ fun AppListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     /** COUI 行首图标槽边长，默认与 CouiItem 一致；Material 线不使用 */
-    iconSize: Dp = CouiPageDefaults.iconSize,
+    iconSize: Dp = LocalCouiPrefIconSize.current ?: CouiPageDefaults.iconSize,
 ) {
     if (!isCouiAppearance) {
         MaterialListItem(
@@ -379,6 +379,7 @@ fun AppSwitchItem(
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             ),
+            iconSize = LocalCouiPrefIconSize.current ?: CouiPageDefaults.iconSize,
             icon = leading ?: when {
                 painter != null -> {
                     {
@@ -568,6 +569,7 @@ fun AppDropdownItem(
                         onClick?.invoke()
                         anchor.open { expanded = true }
                     },
+                iconSize = LocalCouiPrefIconSize.current ?: CouiPageDefaults.iconSize,
                 icon = leading ?: when {
                     painter != null -> {
                         {

@@ -72,6 +72,7 @@ import com.luckyzyx.luckytool.ui.compose.components.ActionListDialog
 import com.luckyzyx.luckytool.ui.compose.components.ChoiceItem
 import com.luckyzyx.luckytool.ui.compose.components.ConfirmDialog
 import com.luckyzyx.luckytool.ui.compose.components.DataResultDialog
+import com.luckyzyx.luckytool.ui.compose.components.LocalCouiPrefIconSize
 import com.luckyzyx.luckytool.ui.compose.components.LocalPageTopInset
 import com.luckyzyx.luckytool.ui.compose.components.PageScaffold
 import com.luckyzyx.luckytool.ui.compose.components.PageScreen
@@ -280,7 +281,10 @@ fun SettingPage(activity: MainActivity, onOpenTheme: () -> Unit = {}) {
                 stringResource(R.string.participate_translation_summary)
             val appPermissionTitle = stringResource(R.string.app_permission)
             val appPermissionSummary = stringResource(R.string.app_permission_summary)
-            CompositionLocalProvider(LocalPageTopInset provides topInset) {
+            CompositionLocalProvider(
+                LocalPageTopInset provides topInset,
+                LocalCouiPrefIconSize provides 20.dp,
+            ) {
                 PageScreen(
                     state = settings,
                     modifier = scopeModifier,

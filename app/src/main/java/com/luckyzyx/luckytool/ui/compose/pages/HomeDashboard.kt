@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.R as LucideR
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Item as CouiItem
 import com.itos.coui.icon.Icon as CouiIcon
 import com.itos.coui.scroll.rememberCouiOverscrollEffect
 import com.itos.coui.shape.CouiCapsuleShape
@@ -244,12 +245,12 @@ private fun HomeStatusCard(state: HomeDashboardState, colors: HomeColors, onLong
         foreground = foreground,
         onLongClick = onLongClick,
     ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(if (isCoui) CouiPageDefaults.rowPadding else 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HomeIcon(
                     symbol = if (state.moduleActive) HomeSymbol.Active else HomeSymbol.Inactive,
                     tint = if (state.moduleActive) (if (tonal) foreground else colors.accent) else colors.error,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(if (isCoui) 24.dp else 28.dp),
                 )
                 HomeText(
                     text = stringResource(if (state.moduleActive) R.string.module_isactivated else R.string.module_is_disabled),
@@ -351,10 +352,12 @@ private fun HomeDeviceCard(
     onCopy: () -> Unit,
 ) {
     // 主区固定三项，其余字段进可展开明细；null 表示仍在读取
+    val isCoui = LocalUiMode.current == UiMode.Coui
+    val rowGap = if (isCoui) 0.dp else 20.dp
     val primary = entries?.filter { it.labelRes in listOf(R.string.model, R.string.system, R.string.version) }
     val details = entries?.filterNot { it.labelRes in listOf(R.string.model, R.string.system, R.string.version) }
     HomeCard(colors.card, colors.foreground, onLongClick = onCopy) {
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(rowGap)) {
             // 读完设备信息时用淡入淡出换掉占位文案，OTA 变化后的刷新也走同一过渡，
             // 避免整块文字瞬间替换；高度由 AnimatedContent 一并动画。
             AnimatedContent(
@@ -366,37 +369,41 @@ private fun HomeDeviceCard(
                 contentAlignment = Alignment.TopStart,
                 label = "home_device_info",
             ) { rows ->
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowGap)) {
                     if (rows == null) {
-                        HomeText(stringResource(R.string.home_info_loading), HomeTextRole.Body, colors.secondary)
+                        HomeText(
+                            stringResource(R.string.home_info_loading), HomeTextRole.Body, colors.secondary,
+                            Modifier.padding(if (isCoui) CouiPageDefaults.rowPadding else 0.dp),
+                        )
                     } else {
-                        rows.forEachIndexed { index, entry ->
-                            if (index > 0) Spacer(Modifier.height(20.dp))
-                            HomeDeviceRow(entry, colors)
-                        }
+                        rows.forEach { HomeDeviceRow(it, colors) }
                     }
                 }
             }
             AnimatedVisibility(visible = expanded && !details.isNullOrEmpty()) {
-                Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.padding(top = rowGap), verticalArrangement = Arrangement.spacedBy(rowGap)) {
                     details.orEmpty().forEach { HomeDeviceRow(it, colors) }
                 }
             }
         }
-    // 没有可展开的明细时不画展开按钮
-    if (!details.isNullOrEmpty()) {
+        // 没有可展开的明细时不画展开按钮
+        if (!details.isNullOrEmpty()) {
             val label = stringResource(if (expanded) R.string.home_device_details_hide else R.string.home_device_details_show)
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .semantics { stateDescription = label }
                     .clickable(role = Role.Button, onClick = onExpandedChange)
                     .defaultMinSize(minHeight = 48.dp)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = if (isCoui) CouiPageDefaults.rowPadding else 20.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 HomeText(label, HomeTextRole.Body, colors.secondary, Modifier.weight(1f))
-                HomeIcon(if (expanded) HomeSymbol.Collapse else HomeSymbol.Expand, tint = if (LocalUiMode.current == UiMode.Coui) colors.foreground else colors.secondary, Modifier.size(20.dp))
+                HomeIcon(
+                    if (expanded) HomeSymbol.Collapse else HomeSymbol.Expand,
+                    tint = colors.secondary,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }
@@ -405,28 +412,44 @@ private fun HomeDeviceCard(
 /** 单条设备信息行：按标题资源匹配图标，标题在上、值在下；未识别的标题退回信息图标。 */
 @Composable
 private fun HomeDeviceRow(entry: DeviceInfoEntry, colors: HomeColors) {
+    val symbol = when (entry.labelRes) {
+        R.string.model -> HomeSymbol.Phone
+        R.string.system -> HomeSymbol.System
+        R.string.version -> HomeSymbol.Version
+        R.string.product, R.string.flash -> HomeSymbol.Hardware
+        else -> HomeSymbol.Info
+    }
+    val label = stringResource(entry.labelRes)
+    if (LocalUiMode.current == UiMode.Coui) {
+        CouiHomeRow(label, entry.value, symbol, colors.foreground, colors.secondary)
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        HomeIcon(
-            symbol = when (entry.labelRes) {
-                R.string.model -> HomeSymbol.Phone
-                R.string.system -> HomeSymbol.System
-                R.string.version -> HomeSymbol.Version
-                R.string.product, R.string.flash -> HomeSymbol.Hardware
-                else -> HomeSymbol.Info
-            },
-            tint = if (LocalUiMode.current == UiMode.Coui) colors.foreground else colors.secondary,
-            modifier = Modifier.padding(top = 2.dp).size(22.dp),
-        )
+        HomeIcon(symbol, colors.secondary, Modifier.padding(top = 2.dp).size(22.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val label = stringResource(entry.labelRes)
-            HomeText(
-                label,
-                HomeTextRole.Title,
-                colors.foreground,
-            )
+            HomeText(label, HomeTextRole.Title, colors.foreground)
             HomeText(entry.value, HomeTextRole.Body, colors.secondary)
         }
     }
+}
+
+@Composable
+private fun CouiHomeRow(
+    title: String,
+    summary: String,
+    symbol: HomeSymbol,
+    foreground: Color,
+    secondary: Color,
+    trailing: @Composable () -> Unit = {},
+) {
+    // 点击和长按由外层卡片处理。
+    CouiItem(
+        iconSize = 20.dp,
+        icon = { HomeIcon(symbol, foreground, Modifier.fillMaxSize()) },
+        title = { HomeText(title, HomeTextRole.Title, foreground) },
+        summary = { HomeText(summary, HomeTextRole.Body, secondary) },
+        trailing = trailing,
+    )
 }
 
 /** 操作卡片：图标 + 标题 + 摘要 + 尾部箭头；`accent` 时图标与标题用强调色，支持点击与可选长按。 */
@@ -441,6 +464,12 @@ private fun HomeActionCard(
     accent: Boolean = false,
 ) {
     HomeCard(colors.card, colors.foreground, onClick, onLongClick) {
+        if (LocalUiMode.current == UiMode.Coui) {
+            CouiHomeRow(title, summary, symbol, if (accent) colors.accent else colors.foreground, colors.secondary) {
+                HomeIcon(HomeSymbol.Forward, colors.secondary, Modifier.padding(start = 8.dp).size(18.dp))
+            }
+            return@HomeCard
+        }
         Row(
             Modifier.fillMaxWidth().padding(20.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -451,7 +480,7 @@ private fun HomeActionCard(
                 HomeText(title, HomeTextRole.Title, if (accent) colors.accent else colors.foreground)
                 HomeText(summary, HomeTextRole.Body, colors.secondary)
             }
-            HomeIcon(HomeSymbol.Forward, tint = if (LocalUiMode.current == UiMode.Coui) colors.foreground else colors.secondary, Modifier.size(20.dp))
+            HomeIcon(HomeSymbol.Forward, colors.secondary, Modifier.size(20.dp))
         }
     }
 }
@@ -526,12 +555,12 @@ private enum class HomeTextRole {
     Caption,
 }
 
-/** COUI 排版按现有层级对应：卡片标题走 ItemTitle，正文走 Search（与 a7 的 Body 同为 15/400），页脚提示走 GroupFooter。 */
+/** COUI 排版按现有层级对应：卡片标题走 ItemTitle，摘要走 ItemSummary，页脚提示走 GroupFooter。 */
 private val HomeTextRole.couiKind: CouiTextKind
     get() = when (this) {
         HomeTextRole.Status -> CouiTextKind.ItemTitle
         HomeTextRole.Title -> CouiTextKind.ItemTitle
-        HomeTextRole.Body -> CouiTextKind.Search
+        HomeTextRole.Body -> CouiTextKind.ItemSummary
         HomeTextRole.Caption -> CouiTextKind.GroupFooter
     }
 
@@ -576,7 +605,7 @@ private fun HomeText(
             text = text,
             kind = role.couiKind,
             color = color,
-            // 仪表盘文案在不传对齐时按起始对齐：COUI 的 Search 默认居中，与这里的左对齐版式不符。
+            // 仪表盘文案在不传对齐时按起始对齐。
             textAlign = textAlign ?: TextAlign.Start,
         )
         return

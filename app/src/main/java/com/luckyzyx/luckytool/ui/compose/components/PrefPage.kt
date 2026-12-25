@@ -107,6 +107,9 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 internal val LocalPageTopInset = compositionLocalOf { 0.dp }
 
+/** 同组各行都有前导图标时，图标槽和分隔线共用此尺寸。 */
+internal val LocalCouiPrefIconSize = compositionLocalOf<Dp?> { null }
+
 /**
  * 页面列表的 [LazyListState]（[PageScreen] 里那个 LazyColumn 的状态）。
  *
@@ -297,7 +300,10 @@ internal fun CouiRowsColumn(rows: List<PrefCardRow>) {
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    if (hasDivider) CouiDivider()
+                    if (hasDivider) {
+                        val indent = LocalCouiPrefIconSize.current?.let { it + CouiPageDefaults.iconSpacing } ?: 0.dp
+                        CouiDivider(startIndent = CouiPageDefaults.rowPadding + indent)
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

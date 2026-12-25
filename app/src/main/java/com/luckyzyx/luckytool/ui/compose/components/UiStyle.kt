@@ -86,8 +86,6 @@ import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
 import com.luckyzyx.luckytool.ui.compose.MainTab
-import com.luckyzyx.luckytool.ui.compose.icon
-import com.luckyzyx.luckytool.ui.compose.iconPair
 import com.luckyzyx.luckytool.ui.compose.isRenderEffectSupported
 import com.luckyzyx.luckytool.ui.compose.components.coui.CouiBadge
 import com.luckyzyx.luckytool.ui.compose.components.coui.CouiBadgedBox
@@ -415,7 +413,7 @@ private object MaterialUiStyle : UiStyle {
                                 onClick = { onSelect(tab.ordinal) },
                                 icon = {
                                     val icon: @Composable () -> Unit = {
-                                        Icon(tab.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
+                                        Icon(tab.icon(selected), contentDescription = null, modifier = Modifier.size(24.dp))
                                     }
                                     if (showUpdateBadge && tab == MainTab.Home) {
                                         BadgedBox(
@@ -471,7 +469,7 @@ private object MaterialUiStyle : UiStyle {
                     if (floatingStyle == FloatingBottomBarStyle.LiquidGlass && isRuntimeShaderSupported()) {
                         LiquidGlassBottomBar(
                             items = MainTab.entries.map { tab ->
-                                LiquidGlassItem(label = stringResource(tab.labelRes), icon = tab.icon())
+                                LiquidGlassItem(label = stringResource(tab.labelRes), icon = tab.icon(selectedIndex == tab.ordinal))
                             },
                             selectedIndex = selectedIndex,
                             onSelected = onSelect,
@@ -860,8 +858,11 @@ private fun CouiTabsBar(
                 renderer = renderer,
                 // 两态在图形上就分开（未选中描边、选中实心），文字透明度只是附加区分。
                 items = tabs.map { tab ->
-                    val icons = tab.iconPair()
-                    CouiNavigationItem(stringResource(tab.labelRes), icons.unselected, icons.selected)
+                    CouiNavigationItem(
+                        title = stringResource(tab.labelRes),
+                        icon = tab.icon(selected = false),
+                        selectedIcon = tab.icon(selected = true),
+                    )
                 },
                 selectedIndex = selectedIndex,
                 dark = CouiTheme.isDark,
@@ -918,9 +919,8 @@ private fun CouiFlatTabsBar(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val tabIcon: @Composable () -> Unit = {
-                    val icons = tab.iconPair()
                     CouiIcon(
-                        imageVector = if (selected) icons.selected else icons.unselected,
+                        imageVector = tab.icon(selected),
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                         tint = tint,
