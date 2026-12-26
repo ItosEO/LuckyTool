@@ -107,6 +107,9 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 internal val LocalPageTopInset = compositionLocalOf { 0.dp }
 
+/** 分隔线默认对齐无图标的行标题。整页都有前导图标时，由页面提供标题的起始缩进。 */
+internal val LocalCouiPrefDividerStart = compositionLocalOf { CouiPageDefaults.rowPadding }
+
 /**
  * 页面列表的 [LazyListState]（[PageScreen] 里那个 LazyColumn 的状态）。
  *
@@ -286,10 +289,12 @@ internal class PrefCardRow(
  */
 @Composable
 internal fun CouiRowsColumn(rows: List<PrefCardRow>) {
-    var visibleRows = 0
+    val visibleCount = rows.count { it.visible }
+    var visibleIndex = 0
     rows.forEachIndexed { rawIndex, row ->
-        val hasDivider = visibleRows > 0
-        if (row.visible) visibleRows++
+        val hasDivider = visibleIndex > 0
+        val edge = couiRowEdge(visibleIndex, visibleCount)
+        if (row.visible) visibleIndex++
         key(row.key ?: rawIndex) {
             AnimatedVisibility(
                 visible = row.visible,
@@ -297,7 +302,7 @@ internal fun CouiRowsColumn(rows: List<PrefCardRow>) {
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    if (hasDivider) CouiDivider()
+                    if (hasDivider) CouiDivider(startIndent = LocalCouiPrefDividerStart.current)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -310,7 +315,7 @@ internal fun CouiRowsColumn(rows: List<PrefCardRow>) {
                             ),
                     ) {
                         // 卡片由分组画：行内容据此不再自绘卡片（见 AppKit 的 CouiRowFrame）
-                        CompositionLocalProvider(LocalCouiRowFramed provides true) {
+                        CompositionLocalProvider(LocalCouiRowEdge provides edge) {
                             row.content()
                         }
                     }
