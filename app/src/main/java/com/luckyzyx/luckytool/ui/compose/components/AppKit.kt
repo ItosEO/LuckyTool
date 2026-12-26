@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -78,6 +79,9 @@ import com.itos.coui.switch.Switch as CouiSwitch
  * 页面只依赖这里的 App* 名称，不再区分两条线的排版差异；形状、配色与间距全部由对应外观线
  * 自己决定。需要在行内自行拼内容的场景直接用 material 或 COUI 的原语，不经过本文件。
  */
+
+/** 沿用 KernelSU 设置行与矢量图的两层比例。只缩放行首图形，24dp 图标槽内约显示 21dp。 */
+internal fun Modifier.couiLeadingIcon(): Modifier = scale(0.95f * 0.92f)
 
 /** 多行卡片只在首尾各增加 2dp。留白放在交互区域内，让按压反馈覆盖到圆角边缘。 */
 internal enum class CouiRowEdge(val top: Dp = 0.dp, val bottom: Dp = 0.dp) {

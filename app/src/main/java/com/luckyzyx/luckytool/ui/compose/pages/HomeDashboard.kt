@@ -84,6 +84,7 @@ import com.luckyzyx.luckytool.ui.compose.components.AppCard
 import com.luckyzyx.luckytool.ui.compose.components.CouiRowEdge
 import com.luckyzyx.luckytool.ui.compose.components.HomeTopBarActions
 import com.luckyzyx.luckytool.ui.compose.components.PageScaffold
+import com.luckyzyx.luckytool.ui.compose.components.couiLeadingIcon
 import com.luckyzyx.luckytool.ui.compose.components.couiRowEdge
 import com.luckyzyx.luckytool.ui.compose.components.material.materialBottomInset
 import com.luckyzyx.luckytool.ui.theme.LocalUiMode
@@ -259,7 +260,7 @@ private fun HomeStatusCard(state: HomeDashboardState, colors: HomeColors, onLong
                 HomeIcon(
                     symbol = if (state.moduleActive) HomeSymbol.Active else HomeSymbol.Inactive,
                     tint = if (state.moduleActive) (if (tonal) foreground else colors.accent) else colors.error,
-                    modifier = Modifier.size(if (isCoui) CouiPageDefaults.iconSize else 28.dp),
+                    modifier = if (isCoui) Modifier.size(CouiPageDefaults.iconSize).couiLeadingIcon() else Modifier.size(28.dp),
                 )
                 HomeText(
                     text = stringResource(if (state.moduleActive) R.string.module_isactivated else R.string.module_is_disabled),
@@ -462,7 +463,7 @@ private fun CouiHomeRow(
     CouiItem(
         modifier = Modifier.defaultMinSize(minHeight = edge.minHeight),
         contentPadding = edge.contentPadding,
-        icon = { HomeIcon(symbol, foreground, Modifier.fillMaxSize()) },
+        icon = { HomeIcon(symbol, foreground, Modifier.fillMaxSize().couiLeadingIcon()) },
         title = { HomeText(title, HomeTextRole.Title, foreground) },
         summary = { HomeText(summary, HomeTextRole.Body, secondary) },
         trailing = trailing,
@@ -684,15 +685,15 @@ private enum class HomeSymbol {
 private fun HomeIcon(symbol: HomeSymbol, tint: Color, modifier: Modifier) {
     if (LocalUiMode.current == UiMode.Coui) {
         val res = when (symbol) {
-            HomeSymbol.Active -> LucideR.drawable.lucide_ic_circle_check
-            HomeSymbol.Inactive -> LucideR.drawable.lucide_ic_triangle_alert
-            HomeSymbol.Phone -> LucideR.drawable.lucide_ic_smartphone
-            HomeSymbol.System -> LucideR.drawable.lucide_ic_settings
-            HomeSymbol.Version -> LucideR.drawable.lucide_ic_refresh_cw
-            HomeSymbol.Hardware -> LucideR.drawable.lucide_ic_memory_stick
-            HomeSymbol.Info -> LucideR.drawable.lucide_ic_info
-            HomeSymbol.Support -> LucideR.drawable.lucide_ic_heart
-            HomeSymbol.Update -> LucideR.drawable.lucide_ic_hard_drive_download
+            HomeSymbol.Active -> R.drawable.item_circle_check_filled
+            HomeSymbol.Inactive -> R.drawable.item_triangle_exclamation_point_filled
+            HomeSymbol.Phone -> R.drawable.item_smartphone_filled
+            HomeSymbol.System -> R.drawable.item_settings_filled
+            HomeSymbol.Version -> R.drawable.item_tag_filled
+            HomeSymbol.Hardware -> R.drawable.item_memory_stick_filled
+            HomeSymbol.Info -> R.drawable.item_info_filled
+            HomeSymbol.Support -> R.drawable.item_heart_filled
+            HomeSymbol.Update -> R.drawable.item_hard_drive_download_filled
             HomeSymbol.Forward ->
                 if (LocalLayoutDirection.current == LayoutDirection.Rtl) LucideR.drawable.lucide_ic_chevron_left
                 else LucideR.drawable.lucide_ic_chevron_right

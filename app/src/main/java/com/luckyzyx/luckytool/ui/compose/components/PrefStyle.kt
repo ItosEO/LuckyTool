@@ -1,5 +1,6 @@
 package com.luckyzyx.luckytool.ui.compose.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,13 +50,9 @@ internal interface PrefStyle {
     @Composable
     fun Chevron()
 
-    /**
-     * 行首 / 行尾图标（[icon] 与 [painter] 至少给一个）。
-     * 两条的外观线各有一套图标资源，调用点两份都给，由实现挑自己那套：本线优先 [painter]，
-     * 另一条线优先 [icon]，缺哪份就回落另一份。
-     */
+    /** 行图标由对应的外观线选取。只有 COUI 行首按 [isLeading] 缩放图形。 */
     @Composable
-    fun Icon(icon: ImageVector?, painter: Painter?)
+    fun Icon(icon: ImageVector, @DrawableRes couiIcon: Int?, isLeading: Boolean)
 
     /**
      * 分组之外的说明文字。

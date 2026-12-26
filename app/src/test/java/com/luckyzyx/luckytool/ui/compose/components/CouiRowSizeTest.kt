@@ -1,12 +1,18 @@
 package com.luckyzyx.luckytool.ui.compose.components
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
+import com.luckyzyx.luckytool.R
 import com.luckyzyx.luckytool.ui.compose.ComposeGestureHost
 import com.luckyzyx.luckytool.ui.theme.AppSettings
 import com.luckyzyx.luckytool.ui.theme.AppTheme
@@ -18,11 +24,47 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 多项卡片的首尾留白属于可点击区域，动态显隐后按仍可见的行重新计算。 */
+/** 核对 COUI 行首图形、文字起点和动态分组的点击区域。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "zh-rCN-w411dp-h880dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CouiRowSizeTest {
+    @Test
+    fun `only the leading glyph shrinks while the label and trailing action stay in place`() {
+        ComposeGestureHost(width = 400, height = 128).use { host ->
+            host.setContent {
+                AppTheme(appSettings = AppSettings(), uiMode = UiMode.Coui) {
+                    AppFlatRows {
+                        AppListItem(
+                            leadingContent = { PrefIcon(Icons.Rounded.Route, R.drawable.item_route_filled) },
+                            headlineContent = { Text("代理模式") },
+                            trailingContent = {
+                                PrefIcon(Icons.Rounded.Route, R.drawable.item_route_filled, isLeading = false)
+                            },
+                        )
+                    }
+                }
+            }
+
+            // 行首仍占 24dp，文字从 16dp 行内距 + 24dp 图标槽 + 16dp 间距处开始。
+            assertEquals(56f, requireNotNull(host.textNode("代理模式")).boundsInRoot.left / 2f, 0.01f)
+            val bitmap = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
+            try {
+                host.view.draw(Canvas(bitmap))
+                fun inkHeight(columns: IntRange) = (0 until bitmap.height).count { y ->
+                    columns.any { x -> Color.alpha(bitmap.getPixel(x, y)) >= 128 }
+                }
+
+                // route 原图高 22/24。在 xhdpi 上行首约 38px，行尾保留 44px，转弯之间留空。
+                assertEquals(38f, inkHeight(32 until 80).toFloat(), 1f)
+                assertEquals(44f, inkHeight(320 until 368).toFloat(), 1f)
+                assertEquals(0, Color.alpha(bitmap.getPixel(56, 42)))
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
     @Test
     fun `only visible first and last rows gain two dp of clickable height`() {
         ComposeGestureHost().use { host ->

@@ -1,5 +1,6 @@
 package com.luckyzyx.luckytool.ui.compose.components.style
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -71,6 +73,7 @@ import com.luckyzyx.luckytool.ui.compose.components.coui.CouiTextField
 import com.luckyzyx.luckytool.ui.compose.components.coui.CouiIconButton
 import com.luckyzyx.luckytool.ui.compose.components.coui.CouiIconsExt
 import com.luckyzyx.luckytool.ui.compose.components.coui.CouiTextButton
+import com.luckyzyx.luckytool.ui.compose.components.couiLeadingIcon
 import com.luckyzyx.luckytool.ui.compose.components.couiTrailingIconTint
 import com.luckyzyx.luckytool.ui.compose.components.pageInset
 import com.luckyzyx.luckytool.ui.compose.components.snapToStep
@@ -113,17 +116,15 @@ internal object CouiPrefStyle : PrefStyle {
         )
     }
 
-    /** 设置行左侧图标：painter 优先，其次把 ImageVector 记成 painter；两者都无时不占位。 */
+    /** 按需加载 COUI 资源，未指定时沿用传入的矢量图标。 */
     @Composable
-    override fun Icon(icon: ImageVector?, painter: Painter?) {
-        val resolved = painter ?: icon?.let { rememberVectorPainter(it) }
-        if (resolved != null) {
-            Icon(
-                painter = resolved,
-                contentDescription = null,
-                tint = CouiTheme.colorScheme.onSurface,
-            )
-        }
+    override fun Icon(icon: ImageVector, @DrawableRes couiIcon: Int?, isLeading: Boolean) {
+        Icon(
+            modifier = if (isLeading) Modifier.couiLeadingIcon() else Modifier,
+            painter = couiIcon?.let { painterResource(it) } ?: rememberVectorPainter(icon),
+            contentDescription = null,
+            tint = CouiTheme.colorScheme.onSurface,
+        )
     }
 
     /** 说明/错误提示文本：Summary 用 COUI 说明色，Error 退回正文色（COUI 色板无 error 角色）。 */

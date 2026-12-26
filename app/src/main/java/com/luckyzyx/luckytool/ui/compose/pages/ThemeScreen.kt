@@ -3,6 +3,7 @@ package com.luckyzyx.luckytool.ui.compose.pages
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -76,7 +77,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -519,7 +519,7 @@ private fun PrefPageBuilder.themeScreenRows(
             leading = {
                 PrefIcon(
                     icon = Icons.Rounded.DarkMode,
-                    painter = painterResource(LucideR.drawable.lucide_ic_moon),
+                    couiIcon = R.drawable.item_moon_filled,
                 )
             },
             onChange = {
@@ -542,7 +542,7 @@ private fun PrefPageBuilder.themeScreenRows(
                 leading = {
                     PrefIcon(
                         icon = Icons.Rounded.Style,
-                        painter = painterResource(LucideR.drawable.lucide_ic_paintbrush),
+                        couiIcon = R.drawable.item_paintbrush_filled,
                     )
                 },
                 onChange = { name ->
@@ -560,7 +560,7 @@ private fun PrefPageBuilder.themeScreenRows(
                 leading = {
                     PrefIcon(
                         icon = Icons.Rounded.DesignServices,
-                        painter = painterResource(LucideR.drawable.lucide_ic_pencil_ruler),
+                        couiIcon = R.drawable.item_pencil_ruler_filled,
                     )
                 },
                 onChange = { name ->
@@ -585,7 +585,7 @@ private fun PrefPageBuilder.themeScreenRows(
                     leading = {
                         PrefIcon(
                             icon = Icons.Rounded.Colorize,
-                            painter = painterResource(LucideR.drawable.lucide_ic_pipette),
+                            couiIcon = R.drawable.item_pipette_filled,
                         )
                     },
                     onChange = {
@@ -599,7 +599,7 @@ private fun PrefPageBuilder.themeScreenRows(
                     title = text.couiContourGlow,
                     summary = text.couiContourGlowSummary,
                     default = true,
-                    leading = { PrefIcon(Icons.Rounded.Flare) },
+                    leading = { PrefIcon(Icons.Rounded.Flare, couiIcon = R.drawable.item_sparkles_filled) },
                     onChange = {
                         state.couiContourGlow = it
                         ThemePrefs.notifyChanged()
@@ -617,7 +617,7 @@ private fun PrefPageBuilder.themeScreenRows(
                     leading = {
                         PrefIcon(
                             icon = Icons.Rounded.Style,
-                            painter = painterResource(LucideR.drawable.lucide_ic_paintbrush),
+                            couiIcon = R.drawable.item_paintbrush_filled,
                         )
                     },
                     onChange = { enabled ->
@@ -689,7 +689,7 @@ private fun PrefPageBuilder.themeScreenRows(
                 leading = {
                     PrefIcon(
                         icon = Icons.Rounded.Palette,
-                        painter = painterResource(LucideR.drawable.lucide_ic_palette),
+                        couiIcon = R.drawable.item_palette_filled,
                     )
                 },
                 onChange = {
@@ -707,7 +707,7 @@ private fun PrefPageBuilder.themeScreenRows(
                 leading = {
                     PrefIcon(
                         icon = Icons.AutoMirrored.Rounded.MenuOpen,
-                        painter = painterResource(LucideR.drawable.lucide_ic_panel_left_open),
+                        couiIcon = R.drawable.item_panel_left_open_filled,
                     )
                 },
                 onChange = { enabled ->
@@ -724,7 +724,7 @@ private fun PrefPageBuilder.themeScreenRows(
     custom(raw = true) {
         ThemeSliderCard(
             icon = Icons.Rounded.AspectRatio,
-            painter = painterResource(LucideR.drawable.lucide_ic_scaling),
+            couiIcon = R.drawable.item_proportions_filled,
             title = text.pageScale,
             summary = text.pageScaleSummary,
             valueText = "${(state.pageScale * 100).roundToInt()}%",
@@ -843,7 +843,7 @@ private fun ThemeModeSelector(state: ThemeScreenState) {
 @Composable
 private fun ThemeSliderCard(
     icon: ImageVector,
-    painter: Painter? = null,
+    @DrawableRes couiIcon: Int,
     title: String,
     summary: String,
     valueText: String,
@@ -853,8 +853,7 @@ private fun ThemeSliderCard(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
 ) {
-    // 行首图标走样式位：两条线各自优先自己的图标资源集（矢量图 / 绘画），
-    // 着色与尺寸由样式位统一，和同页开关、下拉行保持一致
+    // 行首图标使用同页开关、下拉行的资源选择、着色与尺寸。
     AppCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -865,7 +864,7 @@ private fun ThemeSliderCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PrefIcon(icon = icon, painter = painter)
+                PrefIcon(icon = icon, couiIcon = couiIcon)
                 val gap = if (LocalUiMode.current == UiMode.Coui) CouiPageDefaults.iconSpacing else 12.dp
                 Spacer(modifier = Modifier.width(gap))
                 Column(modifier = Modifier.weight(1f)) {
