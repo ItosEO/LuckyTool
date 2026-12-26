@@ -93,7 +93,6 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.icon.Icon as CouiIcon
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.theme.CouiTheme
 import com.luckyzyx.luckytool.R
 import com.luckyzyx.luckytool.ui.compose.components.AppCard
 import com.luckyzyx.luckytool.ui.compose.components.AppSlider
@@ -1025,10 +1024,7 @@ private fun MaterialPreviewCard(
     }
 }
 
-/**
- * 主题预览卡片（COUI 线）：色板取自当前主题（含壁纸动态取色），窗口底色取页面卡片色，
- * 内部两块取容器的两档填充，与真实的 COUI 页面层次一致。
- */
+/** COUI 预览沿用实际页面和分组卡片的配色，原生预设与跟随取色时都能看到卡片边界。 */
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 private fun CouiPreviewCard(isDark: Boolean) {
@@ -1037,8 +1033,7 @@ private fun CouiPreviewCard(isDark: Boolean) {
     val screenHeight = configuration.screenHeightDp.toFloat()
     val screenRatio = screenWidth / screenHeight
 
-    val colors = CouiTheme.colorScheme
-    val pageColors = CouiPageDefaults.themeColors(isDark)
+    val colors = CouiPageDefaults.themeColors(isDark)
     val shape = CouiPageDefaults.shape
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -1047,8 +1042,8 @@ private fun CouiPreviewCard(isDark: Boolean) {
                 .fillMaxWidth(0.4f)
                 .aspectRatio(screenRatio)
                 .clip(shape)
-                .background(pageColors.card)
-                .border(1.dp, colors.outlineVariant, shape),
+                .background(colors.background)
+                .border(1.dp, colors.divider, shape),
         ) {
             // 顶栏
             Row(
@@ -1062,7 +1057,7 @@ private fun CouiPreviewCard(isDark: Boolean) {
                     text = stringResource(id = R.string.app_name),
                     kind = CouiTextKind.Search,
                     textAlign = TextAlign.Start,
-                    color = pageColors.title,
+                    color = colors.title,
                 )
             }
 
@@ -1079,7 +1074,7 @@ private fun CouiPreviewCard(isDark: Boolean) {
                             .fillMaxWidth()
                             .height(40.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(colors.container),
+                            .background(colors.card),
                     )
                     if (showInfoCard) {
                         Box(
@@ -1087,7 +1082,7 @@ private fun CouiPreviewCard(isDark: Boolean) {
                                 .fillMaxWidth()
                                 .weight(1f)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(colors.surface),
+                                .background(colors.card),
                         )
                     }
                 }
