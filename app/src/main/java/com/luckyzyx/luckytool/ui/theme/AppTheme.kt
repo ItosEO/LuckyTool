@@ -129,7 +129,7 @@ fun AppTheme(
 ) {
     // 切换 ui_mode 时两条外观线位于不同的组合位置：直接切换会销毁重建整棵内容子树
     //（导航宿主、返回栈和页面状态全部丢失，观感等同重启应用）。
-    // movableContentOf 把同一份内容在两条外观线之间「搬移」：槽表（状态）随内容走，只有主题被替换。
+    // 两条外观线和 COUI 内部两种取色路径共用这份可移动内容，保留返回栈和页面状态。
     // content 通过 rememberUpdatedState 间接化，避免把首次组合的 lambda 实例永久固化。
     val currentContent = rememberUpdatedState(content)
     val movableContent = remember { movableContentOf { currentContent.value() } }
