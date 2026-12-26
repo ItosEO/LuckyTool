@@ -112,7 +112,7 @@ internal interface PrefStyle {
     @Composable
     fun TextButton(text: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean)
 
-    /** 画图标按钮：[icon] / [painter] 的取舍同 [Icon]；[danger] 为 true 时用警示配色标示删除这类不可逆动作。 */
+    /** 图标按钮在 COUI 下优先使用 [painter]，在 Material 下优先使用 [icon]。[danger] 标记删除等不可逆操作。 */
     @Composable
     fun IconButton(
         onClick: () -> Unit,

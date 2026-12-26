@@ -833,8 +833,8 @@ private fun ThemeModeSelector(state: ThemeScreenState) {
 /**
  * 滑杆卡片：图标 + 标题 / 说明 + 当前值，下面一条滑杆。
  *
- * 行首图标按外观线取：[painter] 给 COUI 线，[icon] 给 Material 线，前景色也随线走，
- * 与同页开关 / 下拉行的行首图标保持同一来源与同一颜色。
+ * [PrefIcon] 在 COUI 下加载 [couiIcon]，在 Material 下使用 [icon]。
+ * 图形的大小、颜色与同页的开关和下拉行保持一致。
  *
  * 取值由调用方持有（页内状态），[AppSlider] 在两条外观线上写回的都是同一份；
  * material3 的 SliderState 是非受控语义，值必须由调用方写回，否则滑块不跟手。

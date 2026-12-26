@@ -38,6 +38,8 @@ description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、�
 ## 界面缩放与列表尺寸
 - `page_scale` 缺省为 1。主题页和外壳共用 `ShellSettingsController` 的读取结果。显示为 100% 时原样使用系统 `LocalDensity`，其他值只缩放一次并保留系统字体缩放。
 - 优先用 `CouiPageDefaults` 和 `Item` 默认尺寸。带图标的设置行将分隔线起点与文字对齐，缩进为 `rowPadding + iconSize + iconSpacing`。
+- COUI 设置页和首页的标准行保留 24dp 图标槽。`Modifier.couiLeadingIcon()` 按 KernelSU 设置页的比例（0.95 × 0.92）将槽内图形缩至约 21dp。分类徽标只缩放内部图形，应用原图、行尾操作和点击区域保持不变。
+- 行首图标按 [Lucide Studio 的 Fill 图库](https://studio.lucide.dev/icons?style=fill) 适配 Android 矢量资源。逐枚核对浅色和深色下的镂空、断点与相邻线条，避免直接填充描边路径造成误连。
 - 以当前可见条目计算首尾。多项卡片的首项顶部和尾项底部各增加 2dp，同时调整行内留白与最小高度，按压和点击区域覆盖到边缘。单项卡片保持默认行高。
 
 ## SDK 门槛（红线 1）
