@@ -1,6 +1,6 @@
 ---
 name: luckytool-coui
-description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、主题接线（显式 CouiTheme + 双向色板翻译，禁用 Coui.initialize/CouiMaterial3Style）、SDK 门槛、背景源、浮层规则、已知红测基线。修改 COUI 相关代码或升级依赖前加载。"
+description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、主题接线（进程级 M3 适配与局部 COUI 预设）、界面缩放和列表尺寸、SDK 门槛、背景源、浮层规则、已知红测基线。修改 COUI 相关代码或升级依赖前加载。"
 ---
 
 > 同步：本文件与 DSH 本地技能 `luckytool-coui`（$DSH_HOME/skills/luckytool-coui/SKILL.md）双份保存，改动须同时更新两份。
@@ -29,16 +29,16 @@ description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、�
   - `CouiText` 解析字体族改为 `as? Typeface`，解析失败回落系统字体（原来失败会抛 ClassCastException）；`couiLineSpacing` 转 internal。
   - `CouiSpotlight` 新增 `SpotlightPreset.TransparentMedium1`。
 
-## 主题接线：保留当前方案，禁止改成全局 M3 适配
-- 禁用 `Coui.initialize(defaultStyle = CouiMaterial3Style())`：进程级一次性（重复调用抛「Coui 已初始化」），与 ui_mode 运行时可切换 COUI/Material 两条线的需求冲突。
-- 禁用 `CouiMaterial3Style` 的同名字段直取映射：M3 基线里 background == surface == surfaceBright 同一档，映射后 COUI 页面底/卡片/菜单融成一片，分组卡片撞色看不见。
-- 正确做法：每次组合显式 `CouiTheme(darkTheme, colorScheme, typography, materialTint)` 包局部子树；库发现 LocalCouiTheme 非空时不会读全局 defaultStyle。
-- 色板统一从 `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiPalette.kt` 取：
-  - `couiPresetColorScheme`（:20-24）：取色开关关闭时用 COUI 预设；
-  - `couiColorScheme`（:39-74）：M3→COUI 翻译，用容器阶拉开层次（浅色页 surfaceContainer / 卡 surfaceContainerLow / 弹层 surfaceContainerHigh；深色整体上移一档；AMOLED 纯黑底 + 半透明白卡）；
-  - `couiMaterialColorScheme`（:81-111）：COUI→M3 反推，给 COUI 线内由 material3 渲染的部分（弹层/底部弹窗/滑块）同源强调色。
-- `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiAppTheme.kt:69` `materialTint = couiColors.card`：顶栏/底栏/弹层材质染色跟随卡片色，不要改回 surface。
-- 改动主题接线前重读 `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiAppTheme.kt:19-29` 的取舍注释，不要推翻已决策的结论。
+## 主题接线与运行时切换
+- 沿用 KernelSU 和 COUI-Kit Demo 的接入方式。仅在 `UiMode.Coui.isAvailable` 时由 `App.onCreate` 调用一次 `Coui.initialize(defaultStyle = CouiMaterial3Style())`。进程内重复注册会抛异常，页面和主题切换时只调整组合树。
+- `AppTheme` 按 `ui_mode` 分派 COUI 与 Material，两条外观线和 COUI 的两种取色路径共用一份 `movableContentOf`，保留导航栈与页面状态。
+- `coui_dynamic_color` 默认关闭。`CouiAppTheme` 在 `MaterialExpressiveTheme` 内用局部 `CouiTheme` 指定原生预设，`materialTint` 取卡片色。`couiMaterialColorScheme` 提供与预设一致的 Material 弹层配色。普通深色保留灰底，AMOLED 使用黑底。
+- 开启跟随 Material 配色时，由 `rememberAppColorScheme` 处理壁纸、种子色、调色风格及纯黑选项。将 `background` 和 `surface` 设为 `surfaceContainer`，保留 `surfaceBright` 作为卡片色。只下发 `LocalCouiDarkTheme`，让全局适配器在组件处读取当前 M3 主题，避免局部 `CouiTheme` 遮蔽取色结果。
+
+## 界面缩放与列表尺寸
+- `page_scale` 缺省为 1。主题页和外壳共用 `ShellSettingsController` 的读取结果。显示为 100% 时原样使用系统 `LocalDensity`，其他值只缩放一次并保留系统字体缩放。
+- 优先用 `CouiPageDefaults` 和 `Item` 默认尺寸。带图标的设置行将分隔线起点与文字对齐，缩进为 `rowPadding + iconSize + iconSpacing`。
+- 以当前可见条目计算首尾。多项卡片的首项顶部和尾项底部各增加 2dp，同时调整行内留白与最小高度，按压和点击区域覆盖到边缘。单项卡片保持默认行高。
 
 ## SDK 门槛（红线 1）
 库 minSdk=31，调用前判 `Build.VERSION.SDK_INT`：
@@ -75,7 +75,8 @@ description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、�
 
 ## 关键文件地图
 - `gradle/libs.versions.toml` — coui 版本与坐标。
-- `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiAppTheme.kt` — 主题入口与取舍注释。
-- `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiPalette.kt` — 三套色板翻译。
+- `app/src/main/java/com/luckyzyx/luckytool/ui/App.kt` — 进程级默认样式注册。
+- `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiAppTheme.kt` — COUI 原生预设与 M3 取色分支。
+- `app/src/main/java/com/luckyzyx/luckytool/ui/theme/CouiPalette.kt` — 原生预设与配套的 Material 色板。
 - `app/src/main/java/com/luckyzyx/luckytool/ui/theme/UiMode.kt` — 外观线开关与 SDK 门槛。
-- `app/src/main/java/com/luckyzyx/luckytool/ui/compose/MainShell.kt:438` — NavigationBar 唯一调用点（只传 modifier/renderer/items/selectedIndex/dark/onSelection）。
+- `app/src/main/java/com/luckyzyx/luckytool/ui/compose/components/UiStyle.kt` — COUI 悬浮底栏与渲染失败时的平铺底栏。
