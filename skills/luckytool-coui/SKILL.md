@@ -12,8 +12,8 @@ description: "LuckyTool 接入 COUI-Kit 的约定：JitPack 渠道与版本、�
 ## 依赖渠道与版本（硬事实）
 - 坐标走 JitPack：`com.github.itoseo.coui-kit`（coui / coui-material3 / coui-icons 三件套同版本）。
 - 当前版本：`gradle/libs.versions.toml` 中 `coui = "17.0.1"`。
-- 版本号从 17.0.0 起跟随 ColorOS 基线：`17.0.N` 是该基线下的第 N 个正式版（同步发布到 Maven Central 与 JitPack），下个正式版之前的预览叫 `17.0.1-alphaN`（仅 JitPack）。号段变了不代表换了库，升级照旧按 tag 查 diff。
-- 不要回退到 Maven Central 的 `io.github.itoseo:coui-*`（该渠道止步 alpha17），项目仍固定走 JitPack 坐标。
+- 按 [COUI-Kit 发布规则](https://github.com/ItosEO/COUI-Kit#readme)，版本号前两位跟随 ColorOS 基线，第三位表示该基线下的正式版序号。三个模块同版本发布，正式版同时发布到 Maven Central（`io.github.itoseo`）和 JitPack。
+- 预览版使用下一正式版的 `-alphaN` 后缀（如 `17.0.1-alpha1`），仅发布到 JitPack。LuckyTool 的正式版和预览版依赖均使用 [JitPack 坐标](https://github.com/ItosEO/COUI-Kit/blob/main/docs/guide/getting-started.md#jitpack)。
 - 升级流程：先查 JitPack 构建状态与 GitHub tag diff（Release 未必有，以 tag 为准），再改 toml，然后一次 gradle 跑完验证（见「构建与红测」）。
 - 依赖基线正好对齐：17.0.0 按 compose 1.13.0 / material3 1.5.0 / kotlin 2.4.20 构建，项目 `compose-bom = 2026.11.01`（→ compose 1.13.0）、`material3 = 1.5.0`、`kotlin = 2.4.21` 覆盖得了；它额外带入 `androidx.navigation3:navigation3-ui:1.2.1`（compile 作用域），项目未用也无影响。
 - alpha25→17.0.0 唯一的破坏性变更，项目已迁移：
