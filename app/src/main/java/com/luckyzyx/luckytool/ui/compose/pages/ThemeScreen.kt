@@ -112,6 +112,7 @@ import com.luckyzyx.luckytool.ui.shell.FloatingBottomBarStyle
 import com.luckyzyx.luckytool.ui.shell.PageScaleMax
 import com.luckyzyx.luckytool.ui.shell.PageScaleMin
 import com.luckyzyx.luckytool.ui.shell.ShellSettingsController
+import com.luckyzyx.luckytool.ui.shell.normalizePageScale
 import com.luckyzyx.luckytool.ui.theme.AppSettings
 import com.luckyzyx.luckytool.ui.theme.ColorMode
 import com.luckyzyx.luckytool.ui.theme.LocalUiMode
@@ -127,7 +128,6 @@ import com.luckyzyx.luckytool.utils.PrefState
 import com.luckyzyx.luckytool.utils.SettingsPrefs
 import com.luckyzyx.luckytool.utils.ThemeUtils
 import com.luckyzyx.luckytool.utils.getBoolean
-import com.luckyzyx.luckytool.utils.getFloat
 import com.luckyzyx.luckytool.utils.getInt
 import com.luckyzyx.luckytool.utils.getString
 import com.luckyzyx.luckytool.utils.putBoolean
@@ -327,10 +327,11 @@ private class ThemeScreenState(context: Context) {
         context.getBoolean(SettingsPrefs, KeyEnableFloatingBottomBar, false)
     )
 
-    /** 悬浮底栏形态，初值取外壳当前生效值，选择后写偏好并通知外壳重算 */
-    var floatingBottomBarStyle by mutableStateOf(
-        ShellSettingsController.get(context).floatingBottomBarStyle
-    )
+    /** 进入页面时复用外壳的偏好解析，保证缩放读数与实际显示比例一致。 */
+    private val initialShellSettings = ShellSettingsController.get(context)
+
+    /** 悬浮底栏形态，选择后写偏好并通知外壳重算。 */
+    var floatingBottomBarStyle by mutableStateOf(initialShellSettings.floatingBottomBarStyle)
 
     /** 预测式返回手势（需 Android 14+，反射 ApplicationInfo.setEnableOnBackInvokedCallback） */
     var predictiveBack by mutableStateOf(
@@ -346,11 +347,8 @@ private class ThemeScreenState(context: Context) {
         )
     )
 
-    /** 页面缩放比例，读取时夹到 PageScaleMin..PageScaleMax，滑条松手后才提交 */
-    var pageScale by mutableFloatStateOf(
-        context.getFloat(SettingsPrefs, ShellSettingsController.KEY_PAGE_SCALE, 1.0f)
-            .coerceIn(PageScaleMin, PageScaleMax)
-    )
+    /** 界面缩放的即时读数，滑条松手后才提交。 */
+    var pageScale by mutableFloatStateOf(initialShellSettings.pageScale)
 }
 
 /** 页内状态与页面同生命周期，只在进入页面时读一次偏好 */
@@ -734,7 +732,7 @@ private fun PrefPageBuilder.themeScreenRows(
             value = state.pageScale,
             valueRange = PageScaleMin..PageScaleMax,
             steps = 0,
-            onValueChange = { state.pageScale = it },
+            onValueChange = { state.pageScale = normalizePageScale(it) },
             onValueChangeFinished = {
                 context.putFloat(SettingsPrefs, ShellSettingsController.KEY_PAGE_SCALE, state.pageScale)
                 ThemePrefs.notifyChanged()
