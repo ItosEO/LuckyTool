@@ -57,6 +57,7 @@ import com.luckyzyx.luckytool.ui.compose.components.CouiRowSummary
 import com.luckyzyx.luckytool.ui.compose.components.CouiRowTitle
 import com.luckyzyx.luckytool.ui.compose.components.CouiRowValue
 import com.luckyzyx.luckytool.ui.compose.components.CouiRowsColumn
+import com.luckyzyx.luckytool.ui.compose.components.LocalCouiRowEdge
 import com.luckyzyx.luckytool.ui.compose.components.PrefCardRow
 import com.luckyzyx.luckytool.ui.compose.components.PrefRow
 import com.luckyzyx.luckytool.ui.compose.components.PrefStyle
@@ -206,7 +207,9 @@ internal object CouiPrefStyle : PrefStyle {
         // 外部值变化时同步回页内值；拖动期间 value 不变，因此不会覆盖用户手势
         LaunchedEffect(value) { if (!dragging) dragValue = value.toFloat() }
         val shown = if (dragging) dragValue else value.toFloat()
-        Column(modifier = modifier.fillMaxWidth()) {
+        // 滑条行由标题与轨道组成，首尾留白放在整行两端。
+        val edge = LocalCouiRowEdge.current
+        Column(modifier = modifier.fillMaxWidth().padding(top = edge?.top ?: 0.dp, bottom = edge?.bottom ?: 0.dp)) {
             // 标题行：标题 + 当前值，行高与开关行一致
             CouiItem(
                 title = { CouiRowTitle(title, enabled, pageColors) },

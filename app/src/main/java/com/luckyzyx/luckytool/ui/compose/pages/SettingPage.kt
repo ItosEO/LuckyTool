@@ -65,6 +65,7 @@ import com.composables.icons.lucide.R as LucideR
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.theme.CouiTheme
 import com.luckyzyx.luckytool.R
 import com.luckyzyx.luckytool.ui.activity.MainActivity
@@ -72,7 +73,7 @@ import com.luckyzyx.luckytool.ui.compose.components.ActionListDialog
 import com.luckyzyx.luckytool.ui.compose.components.ChoiceItem
 import com.luckyzyx.luckytool.ui.compose.components.ConfirmDialog
 import com.luckyzyx.luckytool.ui.compose.components.DataResultDialog
-import com.luckyzyx.luckytool.ui.compose.components.LocalCouiPrefIconSize
+import com.luckyzyx.luckytool.ui.compose.components.LocalCouiPrefDividerStart
 import com.luckyzyx.luckytool.ui.compose.components.LocalPageTopInset
 import com.luckyzyx.luckytool.ui.compose.components.PageScaffold
 import com.luckyzyx.luckytool.ui.compose.components.PageScreen
@@ -283,7 +284,9 @@ fun SettingPage(activity: MainActivity, onOpenTheme: () -> Unit = {}) {
             val appPermissionSummary = stringResource(R.string.app_permission_summary)
             CompositionLocalProvider(
                 LocalPageTopInset provides topInset,
-                LocalCouiPrefIconSize provides 20.dp,
+                // 设置行都使用 Item 默认图标槽，分隔线从标题处开始。
+                LocalCouiPrefDividerStart provides
+                    (CouiPageDefaults.rowPadding + CouiPageDefaults.iconSize + CouiPageDefaults.iconSpacing),
             ) {
                 PageScreen(
                     state = settings,

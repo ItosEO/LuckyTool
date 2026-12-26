@@ -867,7 +867,8 @@ private fun ThemeSliderCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PrefIcon(icon = icon, painter = painter)
-                Spacer(modifier = Modifier.width(12.dp))
+                val gap = if (LocalUiMode.current == UiMode.Coui) CouiPageDefaults.iconSpacing else 12.dp
+                Spacer(modifier = Modifier.width(gap))
                 Column(modifier = Modifier.weight(1f)) {
                     ThemeCardTitle(text = title)
                     ThemeCardSummary(text = summary)
